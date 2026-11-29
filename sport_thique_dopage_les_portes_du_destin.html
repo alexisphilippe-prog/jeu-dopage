@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sport, Éthique & Dopage : Les Portes du Destin</title>
+    <!-- Tailwind CSS pour une mise en page mobile-first fluide et moderne -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js pour le rendu 3D temps réel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- QRCode.js pour générer instantanément le QR code de la classe -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Police Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background-color: #0b1120;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            height: 36vh;
+            min-height: 220px;
+            max-height: 380px;
+            overflow: hidden;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        @media (min-width: 1024px) {
+            #canvas-container {
+                height: 44vh;
+                max-height: 440px;
+            }
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .gauge-fill {
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .choice-btn {
+            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 select-none">
+
+    <!-- ==================== BARRE SUPÉRIEURE & 4 JAUGES ==================== -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 py-2 shadow-lg">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 font-extrabold text-sm border border-sky-500/30">3D</span>
+                    <h1 class="text-xs sm:text-sm md:text-base font-extrabold tracking-tight text-white truncate">
+                        SPORT, ÉTHIQUE & DOPAGE
+                    </h1>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-sound" onclick="toggleAudio()" title="Activer/Couper les effets sonores"
+                        class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+                        🔊 Son
+                    </button>
+                    <button onclick="ouvrirModalQR()"
+                        class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-bold shadow-md transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                        </svg>
+                        <span>QR Code Classe</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grille des 4 indicateurs -->
+            <div id="hud-gauges" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <!-- Performance -->
+                <div class="bg-slate-800/80 rounded-lg p-1.5 border border-slate-700/60">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span class="text-sky-400">⚡ PERFORMANCE</span>
+                        <span id="val-perf" class="text-white">40%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                        <div id="bar-perf" class="gauge-fill h-full bg-sky-500 rounded-full" style="width: 40%"></div>
+                    </div>
+                </div>
+
+                <!-- Santé -->
+                <div class="bg-slate-800/80 rounded-lg p-1.5 border border-slate-700/60">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span class="text-emerald-400">❤️ SANTÉ</span>
+                        <span id="val-sante" class="text-white">80%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                        <div id="bar-sante" class="gauge-fill h-full bg-emerald-500 rounded-full" style="width: 80%"></div>
+                    </div>
+                </div>
+
+                <!-- Éthique -->
+                <div class="bg-slate-800/80 rounded-lg p-1.5 border border-slate-700/60">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span class="text-amber-400">⚖️ ÉTHIQUE</span>
+                        <span id="val-ethique" class="text-white">70%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                        <div id="bar-ethique" class="gauge-fill h-full bg-amber-400 rounded-full" style="width: 70%"></div>
+                    </div>
+                </div>
+
+                <!-- Réputation -->
+                <div class="bg-slate-800/80 rounded-lg p-1.5 border border-slate-700/60">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span class="text-purple-400">🌟 RÉPUTATION</span>
+                        <span id="val-reput" class="text-white">50%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+                        <div id="bar-reput" class="gauge-fill h-full bg-purple-500 rounded-full" style="width: 50%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SCÈNE 3D THREE.JS (LES 3 PORTES) ==================== -->
+    <div id="canvas-container">
+        <!-- Badge d'aide tactile par-dessus la vue 3D -->
+        <div id="badge-3d-hint" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-slate-950/75 backdrop-blur-sm border border-white/15 text-[11px] sm:text-xs text-slate-200 font-medium whitespace-nowrap pointer-events-none shadow-md">
+            👆 Touche une porte en 3D ou choisis une option ci-dessous
+        </div>
+        <!-- Étiquettes flottantes au-dessus des portes sur mobile -->
+        <div id="doors-overlay-labels" class="hidden absolute top-2.5 left-0 right-0 z-10 flex justify-around max-w-md mx-auto px-4 pointer-events-none">
+            <span class="px-2.5 py-0.5 rounded-md bg-sky-600/90 text-white text-xs font-extrabold shadow">PORTE 1</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-teal-600/90 text-white text-xs font-extrabold shadow">PORTE 2</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-fuchsia-700/90 text-white text-xs font-extrabold shadow">PORTE 3</span>
+        </div>
+    </div>
+
+    <!-- ==================== ZONE NARRATIVE & CHOIX ==================== -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 flex flex-col justify-between">
+        
+        <!-- ÉCRAN D'ACCUEIL -->
+        <section id="screen-intro" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xl my-auto">
+            <div class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 text-xs font-bold uppercase tracking-wider mb-3">
+                Simulation Interactive • Sport & Citoyenneté
+            </div>
+            <h2 class="text-xl sm:text-3xl font-extrabold text-white mb-3 leading-tight">
+                Les Portes du Destin : Quel athlète seras-tu ?
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+                Tu es un jeune athlète de haut niveau à l'aube d'une saison décisive. À chaque étape de ta carrière, <strong class="text-white">3 portes</strong> se dressent devant toi.
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-300 mb-6 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+                <li class="flex items-start gap-2">
+                    <span class="text-sky-400 font-bold">🚪</span>
+                    <span>Chaque porte incarne un choix face à la pression, aux blessures, aux sponsors ou aux contrôles antidopage.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-emerald-400 font-bold">🌍</span>
+                    <span>L'ambiance et le décor 3D du stade se transforment en direct selon l'éthique et la santé de ton parcours.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-amber-400 font-bold">🏆</span>
+                    <span>Découvre à l'arrivée l'une des <strong class="text-white">7 fins possibles</strong> et ton bilan moral, sanitaire et sociétal.</span>
+                </li>
+            </ul>
+
+            <button onclick="demarrerPartie()"
+                class="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-950/50 transition transform active:scale-[0.99]">
+                🚪 OUVRIR LA PREMIÈRE PORTE
+            </button>
+        </section>
+
+        <!-- ÉCRAN DE JEU (ÉTAPES 1 À 8) -->
+        <section id="screen-game" class="hidden flex-col gap-3">
+            <!-- Bandeau de conséquence du tour précédent -->
+            <div id="feedback-box" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/35 px-3.5 py-2.5 text-xs sm:text-sm text-amber-200 leading-snug">
+                <span class="font-bold text-amber-400">Conséquence : </span>
+                <span id="feedback-text"></span>
+            </div>
+
+            <!-- Carte de situation -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <h2 id="step-title" class="text-base sm:text-xl font-extrabold text-sky-400">
+                        Étape 1/8
+                    </h2>
+                    <span id="step-badge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700">
+                        1 / 8
+                    </span>
+                </div>
+                <p id="step-context" class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                    Contexte...
+                </p>
+            </div>
+
+            <!-- Les 3 boutons correspondant aux 3 portes -->
+            <div id="choices-container" class="grid grid-cols-1 gap-2.5 pb-2">
+                <button onclick="selectionnerPorte(0)" id="btn-choice-0"
+                    class="choice-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-sky-900/90 to-sky-800/80 hover:from-sky-800 hover:to-sky-700 border border-sky-500/40 shadow-md flex items-start gap-3">
+                    <span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-sm mt-0.5">1</span>
+                    <span id="choice-text-0" class="text-xs sm:text-sm font-semibold text-white leading-snug"></span>
+                </button>
+
+                <button onclick="selectionnerPorte(1)" id="btn-choice-1"
+                    class="choice-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-teal-900/90 to-teal-800/80 hover:from-teal-800 hover:to-teal-700 border border-teal-500/40 shadow-md flex items-start gap-3">
+                    <span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-teal-400 text-slate-950 font-extrabold text-sm mt-0.5">2</span>
+                    <span id="choice-text-1" class="text-xs sm:text-sm font-semibold text-white leading-snug"></span>
+                </button>
+
+                <button onclick="selectionnerPorte(2)" id="btn-choice-2"
+                    class="choice-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-gradient-to-r from-fuchsia-950/90 to-purple-900/80 hover:from-fuchsia-900 hover:to-purple-800 border border-fuchsia-500/40 shadow-md flex items-start gap-3">
+                    <span class="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-lg bg-fuchsia-400 text-slate-950 font-extrabold text-sm mt-0.5">3</span>
+                    <span id="choice-text-2" class="text-xs sm:text-sm font-semibold text-white leading-snug"></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ÉCRAN DE BILAN FINAL (7 FINS) -->
+        <section id="screen-end" class="hidden bg-slate-900/95 border border-slate-800 rounded-2xl p-5 sm:p-7 shadow-2xl my-auto">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Bilan de carrière & Évaluation citoyenne
+            </div>
+            <h2 id="end-title" class="text-xl sm:text-2xl font-extrabold mb-4 leading-snug">
+                FIN
+            </h2>
+
+            <!-- Récapitulatif visuel des portes traversées -->
+            <div class="mb-4">
+                <div class="text-xs font-semibold text-slate-400 mb-1.5">Ton parcours étape par étape :</div>
+                <div id="end-history-badges" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Texte du bilan moral et sociétal -->
+            <div id="end-resume" class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-line mb-5">
+            </div>
+
+            <!-- Questions rapides de débat pour le cours -->
+            <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3.5 mb-5 text-xs sm:text-sm text-indigo-200">
+                <p class="font-bold text-indigo-300 mb-1">💬 Pour le débat en classe :</p>
+                <p>Compare ta fin avec celle de tes voisins ! À quelle étape la pression extérieure a-t-elle le plus pesé sur tes décisions ?</p>
+            </div>
+
+            <button onclick="demarrerPartie()"
+                class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg transition transform active:scale-[0.99]">
+                🔄 REJOUER UNE AUTRE STRATÉGIE
+            </button>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODALE QR CODE POUR LA CLASSE ==================== -->
+    <div id="modal-qr" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl relative">
+            <button onclick="fermerModalQR()" aria-label="Fermer"
+                class="absolute top-3 right-3 w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">
+                ✕
+            </button>
+            <h3 class="text-lg font-extrabold text-white mb-1">Rejoindre sur smartphone</h3>
+            <p class="text-xs text-slate-400 mb-4">
+                Scannez ce QR code avec l'appareil photo de votre téléphone pour lancer le jeu en direct.
+            </p>
+            <div class="bg-white p-4 rounded-xl inline-flex items-center justify-center mx-auto mb-3 shadow-inner">
+                <div id="qrcode-target"></div>
+            </div>
+            <p id="qr-url-display" class="text-[11px] text-slate-400 break-all bg-slate-950 p-2 rounded-lg border border-slate-800 mb-4"></p>
+            <div class="flex gap-2">
+                <button onclick="copierLien()" id="btn-copy-url"
+                    class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                    📋 Copier le lien
+                </button>
+                <button onclick="fermerModalQR()"
+                    class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                    Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LOGIQUE DU JEU & MOTEUR 3D THREE.JS ==================== -->
+    <script>
+        // =====================================================================
+        // 1. DONNÉES NARRATIVES (8 SCÉNARIOS & 7 FINS IDENTIQUES À PANDA3D)
+        // =====================================================================
+        const SCENARIOS = [
+            {
+                etape: "Étape 1/8 : Le tournant de l'entraînement",
+                contexte: "Tu es un jeune athlète prometteur en athlétisme. À 6 mois des sélections nationales, tes chronos stagnent malgré un entraînement acharné. Un coéquipier plus âgé te glisse discrètement une boîte de gélules : « C'est juste un booster de récupération, tout le monde en prend ici. »",
+                choix: [
+                    {
+                        texte: "Refuser catégoriquement et revoir ton programme avec ton coach.",
+                        effets: { perf: 5, sante: 5, ethique: 15, reput: 5 },
+                        feedback: "Tu choisis la voie lente mais sûre. Ton entraîneur ajuste ta charge de travail.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Consulter le médecin du sport du club avant de toucher à quoi que ce soit.",
+                        effets: { perf: 10, sante: 10, ethique: 10, reput: 5 },
+                        feedback: "Le médecin analyse le produit : il contient un stimulant masqué. Tu l'évites et corriges une carence en fer.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Accepter les gélules en cachette pour passer un cap physique.",
+                        effets: { perf: 20, sante: -15, ethique: -20, reput: -5 },
+                        feedback: "Tes chronos explosent dès la deuxième semaine, mais ton sommeil devient agité et ton cœur bat vite au repos.",
+                        flag_dope: true
+                    }
+                ]
+            },
+            {
+                etape: "Étape 2/8 : La blessure avant les qualifications",
+                contexte: "Trois semaines avant les championnats qualificatifs, tu subis une déchirure musculaire. Le kiné annonce 5 semaines d'arrêt. Un préparateur privé te propose des injections d'hormones de croissance pour cicatriser deux fois plus vite.",
+                choix: [
+                    {
+                        texte: "Accepter le forfait et suivre le protocole de rééducation classique.",
+                        effets: { perf: -15, sante: 15, ethique: 15, reput: 5 },
+                        feedback: "Tu rates cette compétition, mais ton muscle guérit sainement. Ton intégrité force le respect.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Tenter une reprise naturelle accélérée avec des antalgiques autorisés.",
+                        effets: { perf: 5, sante: -10, ethique: 5, reput: 5 },
+                        feedback: "Tu te qualifies de justesse en serrant les dents, mais ta blessure reste fragile.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Faire les injections d'hormones de croissance en secret.",
+                        effets: { perf: 25, sante: -20, ethique: -25, reput: 0 },
+                        feedback: "Tu es sur pied en 15 jours et pulvérises ton record personnel, au prix d'un fort dérèglement hormonal.",
+                        flag_dope: true
+                    }
+                ]
+            },
+            {
+                etape: "Étape 3/8 : La pression du sponsor",
+                contexte: "Une grande marque d'équipement te propose un contrat lucratif, mais exige un podium au meeting international du mois prochain. Ton agent te fait comprendre que « la fédération ferme les yeux sur certains protocoles avant les grands meetings ».",
+                choix: [
+                    {
+                        texte: "Signer avec un sponsor plus modeste qui respecte tes valeurs.",
+                        effets: { perf: 0, sante: 5, ethique: 15, reput: 10 },
+                        feedback: "Moins d'argent sur ton compte, mais aucune pression malsaine sur tes épaules.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Signer le gros contrat et miser sur un stage en altitude (légal et coûteux).",
+                        effets: { perf: 15, sante: 0, ethique: 10, reput: 10 },
+                        feedback: "Le stage en hypoxie naturelle améliore ton oxygénation sans tricher.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Signer et recourir à une micro-dose d'EPO pour garantir le podium.",
+                        effets: { perf: 25, sante: -25, ethique: -25, reput: 5 },
+                        feedback: "Tu décroches l'argent et le contrat. Ton sang s'épaissit dangereusement.",
+                        flag_dope: true
+                    }
+                ]
+            },
+            {
+                etape: "Étape 4/8 : Le contrôle inopiné à 6h du matin",
+                contexte: "Un contrôleur de l'Agence Antidopage (AFLD) sonne chez toi à l'aube pour un prélèvement urinaire et sanguin surprise.",
+                choix: [
+                    {
+                        texte: "Ouvrir immédiatement et coopérer en toute transparence.",
+                        effets: { perf: 0, sante: 0, ethique: 15, reput: 15 },
+                        feedback: "La procédure se déroule dans le calme. Tu montres l'exemple du sport propre.",
+                        flag_dope: false,
+                        controle: "coopere"
+                    },
+                    {
+                        texte: "Prétexter une urgence familiale et t'enfuir par la porte arrière.",
+                        effets: { perf: 0, sante: -5, ethique: -30, reput: -35 },
+                        feedback: "Un défaut de localisation / refus de contrôle équivaut à un contrôle positif !",
+                        flag_dope: false,
+                        controle: "fuite"
+                    },
+                    {
+                        texte: "Tenter d'utiliser un produit masquant avant d'ouvrir la porte.",
+                        effets: { perf: 0, sante: -15, ethique: -30, reput: -20 },
+                        feedback: "Les laboratoires détectent désormais les agents masquants presque à coup sûr...",
+                        flag_dope: true,
+                        controle: "masquant"
+                    }
+                ]
+            },
+            {
+                etape: "Étape 5/8 : L'alerte médicale",
+                contexte: "Lors de ton bilan cardiaque annuel obligatoire, le cardiologue remarque une hypertrophie inhabituelle et une tension élevée. Il te demande si tu prends des substances.",
+                choix: [
+                    {
+                        texte: "Dire toute la vérité au médecin et suivre ses recommandations d'arrêt.",
+                        effets: { perf: -15, sante: 25, ethique: 15, reput: 0 },
+                        feedback: "Grâce au secret médical, il t'aide à sevrer ton corps et à protéger ton cœur.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Minimiser les symptômes et demander juste un traitement pour la tension.",
+                        effets: { perf: 5, sante: -15, ethique: -10, reput: 0 },
+                        feedback: "Tu masques le symptôme sans traiter la cause. Le risque cardiaque demeure.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Changer de médecin pour obtenir un certificat de complaisance.",
+                        effets: { perf: 10, sante: -30, ethique: -25, reput: -10 },
+                        feedback: "Tu obtiens ton papier, mais tu joues littéralement à la roulette russe avec ta vie.",
+                        flag_dope: true
+                    }
+                ]
+            },
+            {
+                etape: "Étape 6/8 : Le dilemme du vestiaire",
+                contexte: "Tu découvres que le jeune espoir de ton équipe — qui t'admire comme un modèle — s'apprête à acheter des stéroïdes sur Internet sur les conseils d'un trafiquant.",
+                choix: [
+                    {
+                        texte: "Lui parler franchement des dangers et l'orienter vers le médecin du club.",
+                        effets: { perf: 0, sante: 5, ethique: 25, reput: 15 },
+                        feedback: "Ton intervention le sauve d'une erreur grave. Tu assumes ton rôle de grand frère.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Ne rien dire : chacun est responsable de sa carrière.",
+                        effets: { perf: 0, sante: 0, ethique: -10, reput: -5 },
+                        feedback: "La loi du silence règne dans le vestiaire. Le jeune athlète tombe dans l'engrenage.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Lui donner l'adresse de ton propre fournisseur « plus fiable ».",
+                        effets: { perf: 5, sante: -5, ethique: -35, reput: -20 },
+                        feedback: "Tu deviens un maillon actif du système dopant et mets en danger la santé d'un jeune.",
+                        flag_dope: true
+                    }
+                ]
+            },
+            {
+                etape: "Étape 7/8 : La finale des Championnats du Monde",
+                contexte: "C'est le jour J. La finale mondiale se joue ce soir. Tu te sens légèrement fatigué après les demi-finales. Un membre du staff te propose une perfusion intraveineuse interdite pour être à 110 %.",
+                choix: [
+                    {
+                        texte: "Refuser : tu courras avec tes vraies forces, quoi qu'il arrive.",
+                        effets: { perf: 5, sante: 10, ethique: 20, reput: 15 },
+                        feedback: "Tu entres dans le stade la tête haute, fidèle à l'esprit olympique.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Opter pour une récupération naturelle (bain froid, hydratation, sieste).",
+                        effets: { perf: 10, sante: 10, ethique: 15, reput: 10 },
+                        feedback: "Tu abordes la finale lucide et bien préparé.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Accepter la perfusion interdite pour décrocher l'or à tout prix.",
+                        effets: { perf: 25, sante: -20, ethique: -30, reput: -10 },
+                        feedback: "Tu cours à une vitesse inhumaine, mais une douleur aiguë te lance dans la poitrine.",
+                        flag_dope: true
+                    }
+                ]
+            },
+            {
+                etape: "Étape 8/8 : La conférence de presse",
+                contexte: "La compétition est terminée. Les journalistes t'interrogent sur les rumeurs de dopage qui entourent ta discipline et sur la valeur de tes performances.",
+                choix: [
+                    {
+                        texte: "Défendre publiquement le sport propre et demander plus de contrôles.",
+                        effets: { perf: 0, sante: 5, ethique: 20, reput: 20 },
+                        feedback: "Ton discours marque les esprits et inspire la jeune génération.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Rester vague et esquiver les questions gênantes.",
+                        effets: { perf: 0, sante: 0, ethique: -5, reput: -5 },
+                        feedback: "Ton silence laisse planer le doute auprès du public.",
+                        flag_dope: false
+                    },
+                    {
+                        texte: "Attaquer agressivement les journalistes et nier toute triche avec arrogance.",
+                        effets: { perf: 0, sante: -5, ethique: -20, reput: -20 },
+                        feedback: "Ton agressivité renforce les soupçons des médias et de l'agence antidopage.",
+                        flag_dope: false
+                    }
+                ]
+            }
+        ];
+
+        function evaluerFin(stats, nbDopage, controleRate) {
+            const { perf, sante, ethique } = stats;
+
+            if (sante <= 15) {
+                return {
+                    titre: "FIN 1 : L'URGENCE MÉDICALE (SANTÉ BRISÉE)",
+                    couleurClass: "text-rose-500",
+                    resume: "Ton corps a fini par dire stop. Victime d'un accident cardiovasculaire grave en pleine compétition, ta carrière s'arrête brutalement à l'hôpital.\n\nBILAN MORAL & SOCIÉTAL : En sacrifiant ta santé sur l'autel de la performance immédiate, tu as oublié que le sport doit d'abord servir l'épanouissement humain. Les médailles ne remplacent jamais une vie en bonne santé."
+                };
+            }
+
+            if (nbDopage >= 2 && (controleRate || ethique <= 25)) {
+                return {
+                    titre: "FIN 2 : LE PARIA DU SPORT (SCANDALE & SUSPENSION)",
+                    couleurClass: "text-orange-500",
+                    resume: "Les analyses rétroactives et les contrôles ont parlé : tu es suspendu 4 ans, déchu de tes titres et lâché par tous tes sponsors.\n\nBILAN MORAL & SOCIÉTAL : Ton comportement a trahi l'équité sportive, trompé le public et volé les victoires d'athlètes propres. Aux yeux de la société, tu incarnes désormais la triche et la perte de confiance."
+                };
+            }
+
+            if (nbDopage >= 2 && !controleRate) {
+                return {
+                    titre: "FIN 3 : LE CHAMPION DE PAPIER (VICTOIRE AMÈRE)",
+                    couleurClass: "text-amber-400",
+                    resume: "Tu as gagné des médailles et de l'argent sans te faire attraper... pour l'instant. Mais tu vis dans la peur permanente des contrôles rétroactifs et des séquelles physiques à long terme.\n\nBILAN MORAL & SOCIÉTAL : Même sans sanction officielle, tu as agi contre les règles collectives. Une victoire obtenue par fraude n'a aucune valeur éthique : tu sais au fond de toi que ce n'est pas toi qui as gagné, mais la chimie."
+                };
+            }
+
+            if (nbDopage === 1 && ethique >= 55 && sante >= 50) {
+                return {
+                    titre: "FIN 4 : LE SURSAUT DE CONSCIENCE (RÉDEMPTION)",
+                    couleurClass: "text-sky-400",
+                    resume: "Tu as cédé une fois à la tentation face à la pression, mais tu as su t'arrêter à temps, écouter les médecins et revenir vers une pratique saine.\n\nBILAN MORAL & SOCIÉTAL : L'erreur est humaine, surtout dans un milieu ultra-compétitif. Ton parcours montre l'importance de la prévention et de l'accompagnement médical pour sortir de l'engrenage avant qu'il ne soit trop tard."
+                };
+            }
+
+            if (nbDopage === 0 && perf >= 65 && ethique >= 75) {
+                return {
+                    titre: "FIN 5 : LA LÉGENDE DU SPORT PROPRE (EXCELLENCE & ÉTHIQUE)",
+                    couleurClass: "text-emerald-400",
+                    resume: "Tu atteins les sommets mondiaux sans jamais avoir touché à un produit interdit ! Ton palmarès, ta longévité et ton intégrité font de toi une icône respectée.\n\nBILAN MORAL & SOCIÉTAL : Tu prouves que l'excellence sportive est compatible avec le respect des règles, de son corps et de ses adversaires. Tu es un modèle positif pour toute la société."
+                };
+            }
+
+            if (nbDopage === 0 && ethique >= 75) {
+                return {
+                    titre: "FIN 6 : L'ATHLÈTE INTÈGRE (LA VICTOIRE DES VALEURS)",
+                    couleurClass: "text-teal-400",
+                    resume: "Tu n'as pas tout gagné sur le podium, mais tu as gagné le respect unanime du monde sportif. Tu termines ta carrière en pleine santé et sans aucun regret.\n\nBILAN MORAL & SOCIÉTAL : Tu as placé l'éthique, la solidarité et la santé au-dessus du résultat à tout prix. C'est exactement ce que la société attend du sport comme école de la vie."
+                };
+            }
+
+            return {
+                titre: "FIN 7 : LE FUNAMBULE (PARCOURS EN DEMI-TEINTE)",
+                couleurClass: "text-slate-300",
+                resume: "Tu achèves une carrière honorable mais marquée par quelques compromis et un manque de prise de position face aux dérives de ton milieu.\n\nBILAN MORAL & SOCIÉTAL : Tu n'as pas basculé dans le dopage lourd, mais ta passivité face au système laisse un goût d'inachevé. Protéger le sport propre demande aussi du courage collectif."
+            };
+        }
+
+        // =====================================================================
+        // 2. SYNTHÉTISEUR AUDIO WEB AUDIO API (SANS FICHIER EXTERNE)
+        // =====================================================================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 Son" : "🔇 Muet";
+        }
+
+        function jouerSonPorte(typeChoix) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === "suspended") audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (typeChoix === "ethique") {
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(660, now + 0.25);
+                } else if (typeChoix === "dope") {
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+                } else {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(330, now);
+                    osc.frequency.exponentialRampToValueAtTime(440, now + 0.2);
+                }
+
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                osc.start(now);
+                osc.stop(now + 0.38);
+            } catch (e) {
+                // Ignorer si l'audio est bloqué par le navigateur
+            }
+        }
+
+        // =====================================================================
+        // 3. ÉTAT DU JEU
+        // =====================================================================
+        let state = {
+            etapeIndex: 0,
+            stats: { perf: 40, sante: 80, ethique: 70, reput: 50 },
+            nbDopage: 0,
+            controleRate: false,
+            dernierFeedback: "",
+            historiqueChoix: [], // { type: 'ethique'|'dope'|'neutre', porte: 1|2|3 }
+            jeuActif: false,
+            enTransition: false
+        };
+
+        // =====================================================================
+        // 4. SCÈNE 3D THREE.JS (PORTES INTERACTIVES, ATHLÈTE, DÉCOR ÉVOLUTIF)
+        // =====================================================================
+        const container = document.getElementById("canvas-container");
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87c6f2);
+        scene.fog = new THREE.FogExp2(0x87c6f2, 0.015);
+
+        const camera = new THREE.PerspectiveCamera(48, container.clientWidth / container.clientHeight, 0.1, 200);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+
+        // Lumières
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfff5e0, 0.95);
+        dirLight.position.set(12, 24, 15);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        // Sol (Pelouse) et Piste d'athlétisme
+        const pelouseMat = new THREE.MeshLambertMaterial({ color: 0x298c38 });
+        const pelouseMesh = new THREE.Mesh(new THREE.BoxGeometry(50, 0.2, 220), pelouseMat);
+        pelouseMesh.position.set(0, -0.1, -80);
+        pelouseMesh.receiveShadow = true;
+        scene.add(pelouseMesh);
+
+        const pisteMat = new THREE.MeshLambertMaterial({ color: 0xc24233 });
+        const pisteMesh = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.22, 220), pisteMat);
+        pisteMesh.position.set(0, -0.08, -80);
+        pisteMesh.receiveShadow = true;
+        scene.add(pisteMesh);
+
+        // Lignes blanches de couloir
+        const ligneMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+        [-4.1, -1.38, 1.38, 4.1].forEach(lx => {
+            const ligne = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.23, 220), ligneMat);
+            ligne.position.set(lx, -0.07, -80);
+            scene.add(ligne);
+        });
+
+        // Conteneur du décor dynamique évolutif
+        const decorDynamique = new THREE.Group();
+        scene.add(decorDynamique);
+
+        // Construction de l'athlète 3D
+        const athleteRoot = new THREE.Group();
+        scene.add(athleteRoot);
+
+        const skinMat = new THREE.MeshLambertMaterial({ color: 0xebc29e });
+        const shortMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+        const torseMat = new THREE.MeshLambertMaterial({ color: 0x26a6f2 });
+
+        const jambeG = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), shortMat);
+        jambeG.position.set(-0.16, 0.45, 0);
+        athleteRoot.add(jambeG);
+
+        const jambeD = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.9, 0.22), shortMat);
+        jambeD.position.set(0.16, 0.45, 0);
+        athleteRoot.add(jambeD);
+
+        const torse = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.95, 0.35), torseMat);
+        torse.position.set(0, 1.38, 0);
+        torse.castShadow = true;
+        athleteRoot.add(torse);
+
+        const tete = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.38), skinMat);
+        tete.position.set(0, 2.12, 0);
+        athleteRoot.add(tete);
+
+        const brasG = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.8, 0.18), skinMat);
+        brasG.position.set(-0.46, 1.4, 0);
+        athleteRoot.add(brasG);
+
+        const brasD = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.8, 0.18), skinMat);
+        brasD.position.set(0.46, 1.4, 0);
+        athleteRoot.add(brasD);
+
+        // Construction des 3 Portes 3D interactives
+        const portailRoot = new THREE.Group();
+        scene.add(portailRoot);
+
+        const portesPivots = [];
+        const portesBattants = [];
+        const positionsPortesX = [-2.75, 0.0, 2.75];
+        const couleursPortes = [0x2b85d1, 0x28a68c, 0xad498c];
+
+        positionsPortesX.forEach((px, i) => {
+            const groupePorte = new THREE.Group();
+            groupePorte.position.set(px, 0, 0);
+            portailRoot.add(groupePorte);
+
+            const cadreMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+            const montantG = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.1, 0.35), cadreMat);
+            montantG.position.set(-0.95, 1.55, 0);
+            groupePorte.add(montantG);
+
+            const montantD = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.1, 0.35), cadreMat);
+            montantD.position.set(0.95, 1.55, 0);
+            groupePorte.add(montantD);
+
+            const linteau = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.3, 0.4), cadreMat);
+            linteau.position.set(0, 3.15, 0);
+            groupePorte.add(linteau);
+
+            // Pivot sur la charnière gauche
+            const pivot = new THREE.Group();
+            pivot.position.set(-0.84, 1.5, 0);
+            groupePorte.add(pivot);
+
+            const battantMat = new THREE.MeshLambertMaterial({ color: couleursPortes[i] });
+            const battant = new THREE.Mesh(new THREE.BoxGeometry(1.68, 2.95, 0.14), battantMat);
+            battant.position.set(0.84, 0, 0);
+            battant.userData = { porteIdx: i };
+            pivot.add(battant);
+
+            // Poignée dorée
+            const poignee = new THREE.Mesh(
+                new THREE.BoxGeometry(0.12, 0.24, 0.24),
+                new THREE.MeshLambertMaterial({ color: 0xfacc15 })
+            );
+            poignee.position.set(1.42, 0, 0.08);
+            battant.add(poignee);
+
+            // Enseigne au-dessus avec barres visuelles (1, 2, 3)
+            const enseigne = new THREE.Mesh(
+                new THREE.BoxGeometry(0.95, 0.45, 0.16),
+                new THREE.MeshLambertMaterial({ color: couleursPortes[i] })
+            );
+            enseigne.position.set(0, 3.6, 0);
+            groupePorte.add(enseigne);
+
+            for (let b = 0; b <= i; b++) {
+                const barre = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.09, 0.28, 0.20),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff })
+                );
+                barre.position.set((b - i / 2) * 0.22, 0, 0);
+                enseigne.add(barre);
+            }
+
+            portesPivots.push(pivot);
+            portesBattants.push(battant);
+        });
+
+        // Raycasting pour cliquer/toucher directement les portes en 3D
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        function gererInteractionCanvas(clientX, clientY) {
+            if (!state.jeuActif || state.enTransition) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(pointer, camera);
+            const intersects = raycaster.intersectObjects(portesBattants, false);
+            if (intersects.length > 0) {
+                const idx = intersects[0].object.userData.porteIdx;
+                if (idx !== undefined) {
+                    selectionnerPorte(idx);
+                }
+            }
+        }
+
+        renderer.domElement.addEventListener("pointerdown", (e) => {
+            gererInteractionCanvas(e.clientX, e.clientY);
+        });
+
+        // Survol souris sur desktop
+        renderer.domElement.addEventListener("pointermove", (e) => {
+            if (!state.jeuActif || state.enTransition) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const intersects = raycaster.intersectObjects(portesBattants, false);
+            portesBattants.forEach((b, i) => {
+                b.material.emissive.setHex(0x000000);
+            });
+            if (intersects.length > 0) {
+                intersects[0].object.material.emissive.setHex(0x222222);
+            }
+        });
+
+        // =====================================================================
+        // 5. ÉVOLUTION DU DÉCOR 3D SELON LES CHOIX
+        // =====================================================================
+        function faireEvoluerDecor3D() {
+            const { ethique, sante } = state.stats;
+
+            // 1. Ambiance ciel / brouillard / lumière
+            if (state.nbDopage >= 2 || ethique < 35) {
+                scene.background.setRGB(0.14, 0.09, 0.20);
+                scene.fog.color.setRGB(0.14, 0.09, 0.20);
+                scene.fog.density = 0.032;
+                dirLight.color.setRGB(0.75, 0.45, 0.88);
+                pelouseMat.color.setRGB(0.22, 0.18, 0.26);
+                pisteMat.color.setRGB(0.35, 0.25, 0.35);
+            } else if (sante < 35) {
+                scene.background.setRGB(0.35, 0.11, 0.11);
+                scene.fog.color.setRGB(0.35, 0.11, 0.11);
+                scene.fog.density = 0.026;
+                dirLight.color.setRGB(1.0, 0.55, 0.55);
+                pelouseMat.color.setRGB(0.45, 0.25, 0.25);
+            } else if (ethique >= 75 && state.nbDopage === 0) {
+                scene.background.setRGB(0.45, 0.78, 0.98);
+                scene.fog.color.setRGB(0.45, 0.78, 0.98);
+                scene.fog.density = 0.010;
+                dirLight.color.setRGB(1.0, 0.98, 0.90);
+                pelouseMat.color.setRGB(0.16, 0.58, 0.22);
+                pisteMat.color.setRGB(0.82, 0.28, 0.22);
+            } else {
+                scene.background.setRGB(0.52, 0.66, 0.76);
+                scene.fog.color.setRGB(0.52, 0.66, 0.76);
+                scene.fog.density = 0.016;
+                dirLight.color.setRGB(0.92, 0.92, 0.92);
+                pelouseMat.color.setRGB(0.20, 0.48, 0.24);
+                pisteMat.color.setRGB(0.68, 0.26, 0.22);
+            }
+
+            // 2. Ajout de repères 3D le long de la piste à chaque étape
+            if (state.historiqueChoix.length > 0) {
+                const zTroncon = -(state.etapeIndex * 12.0 + 3.5);
+                const dernier = state.historiqueChoix[state.historiqueChoix.length - 1].type;
+
+                [-5.4, 5.4].forEach(cote => {
+                    if (dernier === "dope") {
+                        // Socle sombre + fiole néon violette toxique
+                        const socle = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.8, 1.6, 0.8),
+                            new THREE.MeshLambertMaterial({ color: 0x1e1b29 })
+                        );
+                        socle.position.set(cote, 0.8, zTroncon);
+                        decorDynamique.add(socle);
+
+                        const fiole = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.36, 0.9, 0.36),
+                            new THREE.MeshBasicMaterial({ color: 0xd946ef })
+                        );
+                        fiole.position.set(cote, 2.1, zTroncon);
+                        decorDynamique.add(fiole);
+                    } else if (dernier === "ethique") {
+                        // Colonne olympique blanche + couronne dorée
+                        const colonne = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.75, 2.0, 0.75),
+                            new THREE.MeshLambertMaterial({ color: 0xf8fafc })
+                        );
+                        colonne.position.set(cote, 1.0, zTroncon);
+                        decorDynamique.add(colonne);
+
+                        const couronne = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.95, 0.35, 0.95),
+                            new THREE.MeshLambertMaterial({ color: 0xfacc15 })
+                        );
+                        couronne.position.set(cote, 2.2, zTroncon);
+                        decorDynamique.add(couronne);
+                    } else {
+                        // Plot neutre
+                        const plot = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.6, 1.2, 0.6),
+                            new THREE.MeshLambertMaterial({ color: 0x64748b })
+                        );
+                        plot.position.set(cote, 0.6, zTroncon);
+                        decorDynamique.add(plot);
+                    }
+                });
+            }
+        }
+
+        function placerPortesEtAthlete() {
+            const zAthlete = -(state.etapeIndex * 12.0);
+            const zPortes = zAthlete - 7.5;
+
+            athleteRoot.position.set(0, 0, zAthlete);
+            portailRoot.position.set(0, 0, zPortes);
+            portailRoot.visible = true;
+
+            portesPivots.forEach(pivot => {
+                pivot.rotation.y = 0;
+            });
+        }
+
+        // =====================================================================
+        // 6. BOUCLE D'ANIMATION 3D & TRANSITION DE PORTE
+        // =====================================================================
+        let animTransitionData = null;
+
+        function animate(timeMs) {
+            requestAnimationFrame(animate);
+            const t = timeMs * 0.001;
+
+            // Animation de course de l'athlète
+            let vitesse = 3.0 + (state.stats.perf / 20.0);
+            if (state.enTransition) vitesse *= 2.4;
+
+            athleteRoot.position.y = Math.abs(Math.sin(t * vitesse)) * 0.08;
+            brasG.rotation.x = Math.sin(t * vitesse) * 0.5;
+            brasD.rotation.x = -Math.sin(t * vitesse) * 0.5;
+            jambeG.rotation.x = -Math.sin(t * vitesse) * 0.45;
+            jambeD.rotation.x = Math.sin(t * vitesse) * 0.45;
+
+            // Couleur du maillot selon l'état
+            if (state.stats.sante < 35) {
+                torseMat.color.setHex(0xef4444); // Rouge alerte santé
+            } else if (state.nbDopage >= 2) {
+                torseMat.color.setHex(0xc026d3); // Violet artificiel
+            } else if (state.stats.ethique >= 75) {
+                torseMat.color.setHex(0x10b981); // Vert éthique
+            } else {
+                torseMat.color.setHex(0x26a6f2); // Bleu standard
+            }
+
+            // Gestion de la transition d'ouverture et de traversée de porte
+            if (animTransitionData) {
+                const elapsed = t - animTransitionData.startTime;
+                const dur = animTransitionData.duration;
+                const progress = Math.min(elapsed / dur, 1.0);
+
+                // Ouverture fluide de la porte choisie
+                const openProgress = Math.min(progress * 2.2, 1.0);
+                animTransitionData.pivot.rotation.y = openProgress * (Math.PI * 0.58);
+
+                // Déplacement de l'athlète vers la porte puis au-delà
+                if (progress < 0.5) {
+                    const p1 = progress * 2.0;
+                    athleteRoot.position.x = THREE.MathUtils.lerp(0, animTransitionData.targetX, p1);
+                    athleteRoot.position.z = THREE.MathUtils.lerp(animTransitionData.startZ, animTransitionData.doorZ, p1);
+                } else {
+                    const p2 = (progress - 0.5) * 2.0;
+                    athleteRoot.position.x = THREE.MathUtils.lerp(animTransitionData.targetX, 0, p2);
+                    athleteRoot.position.z = THREE.MathUtils.lerp(animTransitionData.doorZ, animTransitionData.endZ, p2);
+                }
+
+                if (progress >= 1.0) {
+                    const callback = animTransitionData.onComplete;
+                    animTransitionData = null;
+                    callback();
+                }
+            }
+
+            // Caméra centrée derrière l'athlète face aux 3 portes
+            camera.position.set(athleteRoot.position.x * 0.4, 3.1, athleteRoot.position.z + 5.4);
+            camera.lookAt(0, 1.55, athleteRoot.position.z - 6.5);
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener("resize", () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        // =====================================================================
+        // 7. LOGIQUE D'INTERFACE & DÉROULEMENT DES ÉTAPES
+        // =====================================================================
+        function mettreAJourJauges() {
+            const keys = ["perf", "sante", "ethique", "reput"];
+            keys.forEach(k => {
+                state.stats[k] = Math.max(0, Math.min(100, state.stats[k]));
+                document.getElementById(`val-${k}`).textContent = `${state.stats[k]}%`;
+                document.getElementById(`bar-${k}`).style.width = `${state.stats[k]}%`;
+            });
+        }
+
+        function demarrerPartie() {
+            state = {
+                etapeIndex: 0,
+                stats: { perf: 40, sante: 80, ethique: 70, reput: 50 },
+                nbDopage: 0,
+                controleRate: false,
+                dernierFeedback: "",
+                historiqueChoix: [],
+                jeuActif: true,
+                enTransition: false
+            };
+
+            // Nettoyer le décor des parties précédentes
+            while (decorDynamique.children.length > 0) {
+                decorDynamique.remove(decorDynamique.children[0]);
+            }
+
+            mettreAJourJauges();
+            faireEvoluerDecor3D();
+            placerPortesEtAthlete();
+
+            document.getElementById("screen-intro").classList.add("hidden");
+            document.getElementById("screen-end").classList.add("hidden");
+            document.getElementById("screen-game").classList.remove("hidden");
+            document.getElementById("screen-game").classList.add("flex");
+            document.getElementById("badge-3d-hint").classList.remove("hidden");
+            document.getElementById("doors-overlay-labels").classList.remove("hidden");
+
+            afficherEtape();
+        }
+
+        function afficherEtape() {
+            if (state.stats.sante <= 10 || state.etapeIndex >= SCENARIOS.length) {
+                afficherBilanFinal();
+                return;
+            }
+
+            const etape = SCENARIOS[state.etapeIndex];
+            document.getElementById("step-title").textContent = etape.etape;
+            document.getElementById("step-badge").textContent = `${state.etapeIndex + 1} / ${SCENARIOS.length}`;
+            document.getElementById("step-context").textContent = etape.contexte;
+
+            const fbBox = document.getElementById("feedback-box");
+            if (state.dernierFeedback) {
+                fbBox.classList.remove("hidden");
+                document.getElementById("feedback-text").textContent = state.dernierFeedback;
+            } else {
+                fbBox.classList.add("hidden");
+            }
+
+            etape.choix.forEach((ch, idx) => {
+                document.getElementById(`choice-text-${idx}`).textContent = ch.texte;
+                document.getElementById(`btn-choice-${idx}`).disabled = false;
+                document.getElementById(`btn-choice-${idx}`).classList.remove("opacity-50");
+            });
+        }
+
+        function selectionnerPorte(indexChoix) {
+            if (!state.jeuActif || state.enTransition || indexChoix < 0 || indexChoix > 2) return;
+
+            state.enTransition = true;
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`btn-choice-${i}`).disabled = true;
+                if (i !== indexChoix) {
+                    document.getElementById(`btn-choice-${i}`).classList.add("opacity-50");
+                }
+            }
+
+            const etape = SCENARIOS[state.etapeIndex];
+            const choix = etape.choix[indexChoix];
+
+            // Déterminer la nature du choix pour le son
+            let typeChoix = "neutre";
+            if (choix.flag_dope) typeChoix = "dope";
+            else if ((choix.effets.ethique || 0) >= 15) typeChoix = "ethique";
+
+            jouerSonPorte(typeChoix);
+
+            const startZ = -(state.etapeIndex * 12.0);
+            const doorZ = startZ - 7.5;
+            const endZ = -((state.etapeIndex + 1) * 12.0);
+
+            animTransitionData = {
+                startTime: performance.now() * 0.001,
+                duration: 0.95,
+                pivot: portesPivots[indexChoix],
+                targetX: positionsPortesX[indexChoix],
+                startZ: startZ,
+                doorZ: doorZ,
+                endZ: endZ,
+                onComplete: () => appliquerConsequences(indexChoix, typeChoix)
+            };
+        }
+
+        function appliquerConsequences(indexChoix, typeChoix) {
+            const etape = SCENARIOS[state.etapeIndex];
+            const choix = etape.choix[indexChoix];
+            let feedbackTexte = choix.feedback;
+
+            // Appliquer variations
+            Object.entries(choix.effets).forEach(([k, delta]) => {
+                state.stats[k] += delta;
+            });
+
+            if (choix.flag_dope) {
+                state.nbDopage += 1;
+            }
+
+            state.historiqueChoix.push({
+                type: typeChoix,
+                porte: indexChoix + 1
+            });
+
+            // Vérification spécifique étape contrôle antidopage
+            if (choix.controle === "fuite") {
+                state.controleRate = true;
+            } else if (choix.controle === "masquant" && state.nbDopage >= 2) {
+                state.controleRate = true;
+                state.stats.reput -= 25;
+                state.stats.ethique -= 20;
+            } else if (choix.controle === "coopere" && state.nbDopage >= 2) {
+                state.controleRate = true;
+                state.stats.reput -= 35;
+                state.stats.ethique -= 25;
+                feedbackTexte = "ALERTE : Le contrôle sanguin révèle les substances prises précédemment ! La fédération ouvre une procédure disciplinaire.";
+            }
+
+            state.dernierFeedback = feedbackTexte;
+            mettreAJourJauges();
+            faireEvoluerDecor3D();
+
+            state.etapeIndex += 1;
+            placerPortesEtAthlete();
+            state.enTransition = false;
+            afficherEtape();
+        }
+
+        function afficherBilanFinal() {
+            state.jeuActif = false;
+            portailRoot.visible = false;
+
+            document.getElementById("screen-game").classList.add("hidden");
+            document.getElementById("screen-game").classList.remove("flex");
+            document.getElementById("badge-3d-hint").classList.add("hidden");
+            document.getElementById("doors-overlay-labels").classList.add("hidden");
+
+            const res = evaluerFin(state.stats, state.nbDopage, state.controleRate);
+            const endTitle = document.getElementById("end-title");
+            endTitle.textContent = res.titre;
+            endTitle.className = `text-xl sm:text-2xl font-extrabold mb-4 leading-snug ${res.couleurClass}`;
+
+            document.getElementById("end-resume").textContent = res.resume;
+
+            // Badges récapitulatifs des portes
+            const badgesContainer = document.getElementById("end-history-badges");
+            badgesContainer.innerHTML = "";
+            state.historiqueChoix.forEach((item, idx) => {
+                const badge = document.createElement("span");
+                let style = "bg-slate-800 text-slate-200 border-slate-600";
+                let icon = "⚖️";
+                if (item.type === "ethique") {
+                    style = "bg-emerald-950/90 text-emerald-300 border-emerald-500/50";
+                    icon = "🌿";
+                } else if (item.type === "dope") {
+                    style = "bg-fuchsia-950/90 text-fuchsia-300 border-fuchsia-500/50";
+                    icon = "🧪";
+                }
+                badge.className = `px-2.5 py-1 rounded-lg text-xs font-bold border ${style}`;
+                badge.textContent = `É${idx + 1}: Porte ${item.porte} ${icon}`;
+                badgesContainer.appendChild(badge);
+            });
+
+            document.getElementById("screen-end").classList.remove("hidden");
+        }
+
+        // =====================================================================
+        // 8. GÉNÉRATION DU QR CODE POUR L'ANIMATION EN CLASSE
+        // =====================================================================
+        let qrInstance = null;
+
+        function ouvrirModalQR() {
+            const modal = document.getElementById("modal-qr");
+            const target = document.getElementById("qrcode-target");
+            const urlDisplay = document.getElementById("qr-url-display");
+            const currentUrl = window.location.href;
+
+            urlDisplay.textContent = currentUrl;
+            target.innerHTML = "";
+
+            try {
+                qrInstance = new QRCode(target, {
+                    text: currentUrl,
+                    width: 190,
+                    height: 190,
+                    colorDark: "#0f172a",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                target.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(currentUrl)}" alt="QR Code" />`;
+            }
+
+            modal.classList.remove("hidden");
+        }
+
+        function fermerModalQR() {
+            document.getElementById("modal-qr").classList.add("hidden");
+        }
+
+        function copierLien() {
+            const tempInput = document.createElement("input");
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            const btn = document.getElementById("btn-copy-url");
+            btn.textContent = "✅ Lien copié !";
+            setTimeout(() => {
+                btn.textContent = "📋 Copier le lien";
+            }, 2000);
+        }
+
+        // =====================================================================
+        // INITIALISATION AU CHARGEMENT
+        // =====================================================================
+        window.onload = function () {
+            placerPortesEtAthlete();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
