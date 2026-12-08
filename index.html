@@ -20,15 +20,16 @@
       position: fixed;
       inset: 0;
       z-index: 1;
+      touch-action: manipulation;
     }
 
-    /* HUD Haut : Progression + Stats en direct */
+    /* HUD Haut */
     #hud-top {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 10;
-      padding: 12px 14px 8px;
-      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0));
+      padding: 10px 14px 8px;
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0));
       pointer-events: none;
     }
 
@@ -38,16 +39,15 @@
       align-items: center;
       font-size: 12px;
       font-weight: 600;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       color: #cbd5e1;
     }
 
     .badge {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       padding: 3px 8px;
       border-radius: 999px;
       font-size: 11px;
-      letter-spacing: 0.3px;
     }
 
     .stats-grid {
@@ -57,8 +57,8 @@
     }
 
     .stat-box {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
       padding: 5px 7px;
     }
@@ -92,55 +92,64 @@
     .perf-color { color: #f87171; }
     .perf-bg { background: #ef4444; }
 
-    /* Panneau Bas : Question + Boutons */
+    /* Panneau Bas compact */
     #ui-bottom {
       position: fixed;
       bottom: 0; left: 0; right: 0;
       z-index: 10;
-      padding: 14px;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.98) 70%, rgba(15, 23, 42, 0));
+      padding: 10px 12px 14px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.96) 65%, rgba(15, 23, 42, 0));
+      pointer-events: none;
     }
 
     #question-card {
       max-width: 520px;
       margin: 0 auto;
+      pointer-events: auto;
     }
 
     #question-text {
       font-size: 15px;
-      line-height: 1.35;
-      font-weight: 600;
-      margin-bottom: 10px;
+      line-height: 1.3;
+      font-weight: 700;
+      margin-bottom: 4px;
       text-align: center;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .tap-hint {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 8px;
     }
 
     .choices {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .choice-btn {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       width: 100%;
       text-align: left;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       background: rgba(30, 41, 59, 0.88);
       color: #f8fafc;
-      font-size: 13.5px;
-      line-height: 1.25;
+      font-size: 13px;
+      line-height: 1.2;
       cursor: pointer;
-      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+      transition: transform 0.12s, background 0.15s;
     }
 
     .choice-btn:active { transform: scale(0.98); }
-    .choice-btn:disabled { opacity: 0.5; pointer-events: none; }
+    .choice-btn:disabled { opacity: 0.45; pointer-events: none; }
 
     .choice-btn[data-choice="A"] { border-left: 4px solid #22c55e; }
     .choice-btn[data-choice="B"] { border-left: 4px solid #3b82f6; }
@@ -148,14 +157,14 @@
 
     .choice-letter {
       flex-shrink: 0;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 12px;
+      font-size: 11px;
       color: #0f172a;
     }
 
@@ -180,7 +189,7 @@
       max-width: 420px;
       width: 100%;
       background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 20px;
       padding: 24px 20px;
       text-align: center;
@@ -195,21 +204,11 @@
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 10px;
-      background: rgba(255,255,255,0.1);
+      background: rgba(255, 255, 255, 0.1);
     }
 
-    .result-title {
-      font-size: 24px;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-
-    .result-desc {
-      font-size: 14.5px;
-      line-height: 1.5;
-      color: #cbd5e1;
-      margin-bottom: 18px;
-    }
+    .result-title { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+    .result-desc { font-size: 14.5px; line-height: 1.5; color: #cbd5e1; margin-bottom: 18px; }
 
     .result-stats {
       display: flex;
@@ -220,15 +219,8 @@
       margin-bottom: 18px;
     }
 
-    .result-stat-item span {
-      display: block;
-      font-size: 11px;
-      color: #94a3b8;
-    }
-
-    .result-stat-item strong {
-      font-size: 18px;
-    }
+    .result-stat-item span { display: block; font-size: 11px; color: #94a3b8; }
+    .result-stat-item strong { font-size: 18px; }
 
     .restart-btn {
       width: 100%;
@@ -273,6 +265,7 @@
   <div id="ui-bottom">
     <div id="question-card">
       <div id="question-text">Chargement...</div>
+      <div class="tap-hint">Tape directement une porte 3D ou un choix ci-dessous</div>
       <div class="choices">
         <button class="choice-btn" data-choice="A"><span class="choice-letter">A</span><span id="text-A"></span></button>
         <button class="choice-btn" data-choice="B"><span class="choice-letter">B</span><span id="text-B"></span></button>
@@ -302,7 +295,6 @@
     // 1. DONNÉES DU QUIZ (20 QUESTIONS)
     // ==========================================
     const QUESTIONS = [
-      // I. Pression culturelle
       { cat: "I. Pression culturelle", q: "Tous tes rivaux portent des chaussures à plaque carbone (+2 % de perf).", A: "Je garde mes classiques.", B: "Je les teste et je les mets si besoin.", C: "Je prends le prototype le plus avancé." },
       { cat: "I. Pression culturelle", q: "Une combinaison ultra-flottante est autorisée cette saison, mais bientôt interdite.", A: "Je refuse, ça fausse le sport.", B: "Je la mets juste en finale.", C: "J'en prends trois sur-mesure pour les records." },
       { cat: "I. Pression culturelle", q: "Le public te reproche sur les réseaux un style de jeu « ennuyeux ».", A: "J'ignore, je joue pour gagner.", B: "J'adapte sur les matchs sans enjeu.", C: "Je change ma prépa pour devenir spectaculaire." },
@@ -311,7 +303,6 @@
       { cat: "I. Pression culturelle", q: "Tes fans sur les réseaux réclament un retour éclair après une blessure.", A: "Je prends le temps médical nécessaire.", B: "Je raccourcis un peu avec un suivi strict.", C: "Je force la récupération avec des machines lourdes." },
       { cat: "I. Pression culturelle", q: "On t'invite à un défi viral avec un exosquelette d'assistance.", A: "Je refuse, ça dénature le sport.", B: "J'y vais juste pour le fun.", C: "J'y vais et je cherche une version d'entraînement." },
 
-      // II. Pression économique
       { cat: "II. Pression économique", q: "Ton sponsor coupe ton contrat si tu sors du top 10 mondial.", A: "Tant pis, je trouve un autre job.", B: "Je cherche un sponsor moins exigeant.", C: "J'utilise toute la tech dispo pour rester top 10." },
       { cat: "II. Pression économique", q: "50 000 € pour porter en compétition des chaussures en test un peu douloureuses.", A: "Refus, ma santé d'abord.", B: "Je négocie un mois d'adaptation.", C: "Je signe et je paie un bon kiné." },
       { cat: "II. Pression économique", q: "Ta fédération ajoute 15 matchs au calendrier tout en prônant un « sport 100 % naturel ».", A: "Je fais l'impasse sur certains matchs.", B: "Je baisse mon intensité sur les petits matchs.", C: "Récupération extrême pour tout jouer." },
@@ -320,7 +311,6 @@
       { cat: "II. Pression économique", q: "Une appli de paris sportifs veut utiliser tes stats biométriques en direct.", A: "Je refuse qu'on exploite mon corps pour les paris.", B: "J'accepte si les données restent basiques.", C: "J'accepte si ça augmente mes revenus." },
       { cat: "II. Pression économique", q: "Un sponsor te demande de porter des lunettes de réalité augmentée en match amical.", A: "Non, ça dénature le jeu.", B: "Oui, mais seulement à l'échauffement.", C: "Oui, c'est bon pour mon image et mon contrat." },
 
-      // III. Pression professionnelle
       { cat: "III. Pression professionnelle", q: "Ton club impose une IA qui choisit les titulaires selon tes capteurs de sommeil.", A: "Je refuse d'être jugé par un algorithme.", B: "J'accepte comme un indicateur parmi d'autres.", C: "J'optimise mes nuits pour plaire à l'IA." },
       { cat: "III. Pression professionnelle", q: "Les oreillettes sont autorisées pour que ton coach te dicte ta stratégie en direct.", A: "Je refuse, je veux décider seul.", B: "Oui, uniquement pour les infos de base (chrono, écart).", C: "Oui, je suis chaque consigne à la seconde près." },
       { cat: "III. Pression professionnelle", q: "On te propose de dormir en chambre hypoxique (manque d'oxygène) tous les soirs.", A: "Non, je veux dormir normalement.", B: "Juste avant les grandes compétitions.", C: "Oui, toute l'année pour l'endurance." },
@@ -353,11 +343,24 @@
     const container = document.getElementById("canvas-container");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0f172a);
-    scene.fog = new THREE.Fog(0x0f172a, 8, 22);
+    scene.fog = new THREE.Fog(0x0f172a, 12, 28);
 
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 3.2, 7.2);
-    camera.lookAt(0, 1.4, -2);
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+
+    function updateCameraFraming() {
+      const aspect = window.innerWidth / window.innerHeight;
+      camera.aspect = aspect;
+      // Adapte la distance pour que les 3 portes soient toujours 100% visibles en portrait mobile
+      if (aspect < 0.8) {
+        camera.position.set(0, 2.7, 9.6);
+        camera.lookAt(0, 1.0, -3.0);
+      } else {
+        camera.position.set(0, 2.8, 6.8);
+        camera.lookAt(0, 1.3, -3.0);
+      }
+      camera.updateProjectionMatrix();
+    }
+    updateCameraFraming();
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -365,73 +368,162 @@
     container.appendChild(renderer.domElement);
 
     // Lumières
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    dirLight.position.set(4, 10, 6);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(3, 9, 7);
     scene.add(dirLight);
 
-    // Sol
+    // Sol + grille
     const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(30, 30),
+      new THREE.PlaneGeometry(34, 34),
       new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
     );
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
-    // Grille subtile au sol
-    const grid = new THREE.GridHelper(24, 24, 0x334155, 0x1e293b);
+    const grid = new THREE.GridHelper(28, 28, 0x334155, 0x1e293b);
     grid.position.y = 0.01;
     scene.add(grid);
 
-    // Création des 3 Portes (A = gauche, B = centre, C = droite)
+    // ==========================================
+    // 3. TEXTURE DYNAMIQUE DES PORTES (TEXTE + CADRE)
+    // ==========================================
+    function createDoorTexture(letter, text, hexColor) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 820;
+      const ctx = canvas.getContext("2d");
+
+      // Fond de la porte
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Bordure intérieure bien nette
+      ctx.strokeStyle = hexColor;
+      ctx.lineWidth = 22;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+      // Badge Lettre en haut
+      ctx.fillStyle = hexColor;
+      ctx.beginPath();
+      ctx.roundRect(186, 56, 140, 110, 22);
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 74px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(letter, 256, 114);
+
+      // Texte de la réponse avec retour à la ligne automatique
+      ctx.fillStyle = "#f8fafc";
+      const fontSize = text.length > 42 ? 38 : 44;
+      ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+
+      const words = text.split(" ");
+      const lines = [];
+      let currentLine = "";
+      const maxWidth = 420;
+
+      for (const word of words) {
+        const testLine = currentLine ? currentLine + " " + word : word;
+        if (ctx.measureText(testLine).width > maxWidth) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      const lineHeight = fontSize * 1.28;
+      const startY = 440 - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((line, i) => {
+        ctx.fillText(line, 256, startY + i * lineHeight);
+      });
+
+      // Poignée de porte visuelle
+      ctx.fillStyle = hexColor;
+      ctx.beginPath();
+      ctx.arc(435, 690, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return texture;
+    }
+
+    // Création des 3 Portes cliquables
     const doorConfigs = [
-      { key: "A", x: -2.6, color: 0x22c55e },
-      { key: "B", x: 0,    color: 0x3b82f6 },
-      { key: "C", x: 2.6,  color: 0xef4444 }
+      { key: "A", x: -2.1, color: 0x22c55e, hex: "#4ade80" },
+      { key: "B", x:  0.0, color: 0x3b82f6, hex: "#60a5fa" },
+      { key: "C", x:  2.1, color: 0xef4444, hex: "#f87171" }
     ];
 
     const doors = {};
+    const clickableMeshes = [];
+
     doorConfigs.forEach(cfg => {
       const group = new THREE.Group();
-      group.position.set(cfg.x, 0, -3.5);
+      group.position.set(cfg.x, 0, -3.2);
 
-      // Cadre de porte
-      const frameMat = new THREE.MeshStandardMaterial({ color: cfg.color, emissive: cfg.color, emissiveIntensity: 0.25 });
-      const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.7, 0.25), frameMat);
-      leftPost.position.set(-0.75, 1.35, 0);
-      const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.7, 0.25), frameMat);
-      rightPost.position.set(0.75, 1.35, 0);
-      const topPost = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.2, 0.25), frameMat);
-      topPost.position.set(0, 2.7, 0);
-      group.add(leftPost, rightPost, topPost);
+      // Cadre épais et lumineux
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: cfg.color,
+        emissive: cfg.color,
+        emissiveIntensity: 0.55,
+        roughness: 0.3
+      });
 
-      // Pivot pour le battant de la porte
+      const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.9, 0.28), frameMat);
+      leftPost.position.set(-0.84, 1.45, 0);
+      const rightPost = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.9, 0.28), frameMat);
+      rightPost.position.set(0.84, 1.45, 0);
+      const topPost = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.2, 0.28), frameMat);
+      topPost.position.set(0, 2.9, 0);
+
+      [leftPost, rightPost, topPost].forEach(m => {
+        m.userData.choice = cfg.key;
+        clickableMeshes.push(m);
+        group.add(m);
+      });
+
+      // Pivot + Battant avec texture texte
       const pivot = new THREE.Group();
-      pivot.position.set(-0.66, 0, 0);
-      const panel = new THREE.Mesh(
-        new THREE.BoxGeometry(1.32, 2.6, 0.1),
-        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+      pivot.position.set(-0.75, 0, 0);
+
+      const panelMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.75, 0.1), panelMat);
+      panel.position.set(0.75, 1.38, 0);
+      panel.userData.choice = cfg.key;
+      clickableMeshes.push(panel);
+
+      // Contour fin blanc autour du battant pour le relief
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(panel.geometry),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })
       );
-      panel.position.set(0.66, 1.3, 0);
+      panel.add(edges);
+
       pivot.add(panel);
       group.add(pivot);
-
       scene.add(group);
-      doors[cfg.key] = { group, pivot, x: cfg.x, openProgress: 0 };
+
+      doors[cfg.key] = { group, pivot, panel, panelMat, x: cfg.x, hex: cfg.hex };
     });
 
-    // Création du Bonhomme 3D articulé
+    // Bonhomme 3D articulé
     const character = new THREE.Group();
     const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a });
     const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
     const pantsMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8 });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.3), shirtMat);
-    torso.position.y = 1.15;
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.72, 0.28), shirtMat);
+    torso.position.y = 1.12;
     character.add(torso);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
-    head.position.y = 1.75;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 16), skinMat);
+    head.position.y = 1.7;
     character.add(head);
 
     function createLimb(w, h, d, mat, x, y) {
@@ -444,17 +536,17 @@
       return pivot;
     }
 
-    const leftArm  = createLimb(0.16, 0.62, 0.16, skinMat, -0.38, 1.48);
-    const rightArm = createLimb(0.16, 0.62, 0.16, skinMat,  0.38, 1.48);
-    const leftLeg  = createLimb(0.2,  0.75, 0.2,  pantsMat, -0.16, 0.78);
-    const rightLeg = createLimb(0.2,  0.75, 0.2,  pantsMat,  0.16, 0.78);
+    const leftArm  = createLimb(0.15, 0.6, 0.15, skinMat, -0.35, 1.44);
+    const rightArm = createLimb(0.15, 0.6, 0.15, skinMat,  0.35, 1.44);
+    const leftLeg  = createLimb(0.19, 0.72, 0.19, pantsMat, -0.15, 0.76);
+    const rightLeg = createLimb(0.19, 0.72, 0.19, pantsMat,  0.15, 0.76);
 
-    character.position.set(0, 0, 2.2);
-    character.rotation.y = Math.PI; // Face aux portes
+    character.position.set(0, 0, 1.8);
+    character.rotation.y = Math.PI;
     scene.add(character);
 
     // ==========================================
-    // 3. LOGIQUE DU JEU & ANIMATION
+    // 4. INTERACTION (CLIC 3D + BOUTONS)
     // ==========================================
     let currentIndex = 0;
     let scores = { A: 0, B: 0, C: 0 };
@@ -463,6 +555,53 @@
     let targetDoorKey = null;
     const clock = new THREE.Clock();
 
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    function selectChoice(choice) {
+      if (isAnimating || !choice) return;
+      scores[choice]++;
+      updateHUD();
+
+      isAnimating = true;
+      animTime = 0;
+      targetDoorKey = choice;
+      document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+    }
+
+    // Clic / Tap directement sur les portes 3D
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (isAnimating) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) {
+        const chosen = hits[0].object.userData.choice;
+        selectChoice(chosen);
+      }
+    });
+
+    // Curseur pointeur sur PC au survol d'une porte
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      if (isAnimating) { renderer.domElement.style.cursor = "default"; return; }
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      renderer.domElement.style.cursor = hits.length > 0 ? "pointer" : "default";
+    });
+
+    document.querySelectorAll(".choice-btn").forEach(btn => {
+      btn.addEventListener("click", () => selectChoice(btn.dataset.choice));
+    });
+
+    // ==========================================
+    // 5. LOGIQUE DU QUIZ & BOUCLE 60 FPS
+    // ==========================================
     function updateHUD() {
       const total = scores.A + scores.B + scores.C;
       ["A", "B", "C"].forEach(k => {
@@ -481,25 +620,26 @@
       document.getElementById("text-B").textContent = q.B;
       document.getElementById("text-C").textContent = q.C;
 
-      // Reset position bonhomme et portes
-      character.position.set(0, 0, 2.2);
-      character.rotation.y = Math.PI;
-      Object.values(doors).forEach(d => { d.pivot.rotation.y = 0; });
+      // Met à jour le texte dessiné sur chaque porte 3D
+      ["A", "B", "C"].forEach(k => {
+        const door = doors[k];
+        if (door.panelMat.map) door.panelMat.map.dispose();
+        door.panelMat.map = createDoorTexture(k, q[k], door.hex);
+        door.panelMat.needsUpdate = true;
+        door.pivot.rotation.y = 0;
+      });
 
+      character.position.set(0, 0, 1.8);
+      character.rotation.y = Math.PI;
       document.querySelectorAll(".choice-btn").forEach(btn => btn.disabled = false);
     }
 
     function showResults() {
       const total = QUESTIONS.length;
-      const pA = Math.round((scores.A / total) * 100);
-      const pB = Math.round((scores.B / total) * 100);
-      const pC = Math.round((scores.C / total) * 100);
+      document.getElementById("final-A").textContent = `${Math.round((scores.A / total) * 100)}%`;
+      document.getElementById("final-B").textContent = `${Math.round((scores.B / total) * 100)}%`;
+      document.getElementById("final-C").textContent = `${Math.round((scores.C / total) * 100)}%`;
 
-      document.getElementById("final-A").textContent = `${pA}%`;
-      document.getElementById("final-B").textContent = `${pB}%`;
-      document.getElementById("final-C").textContent = `${pC}%`;
-
-      // Profil dominant
       let winner = "B";
       if (scores.A >= scores.B && scores.A >= scores.C) winner = "A";
       else if (scores.C >= scores.A && scores.C >= scores.B) winner = "C";
@@ -520,21 +660,6 @@
       loadQuestion();
     }
 
-    document.querySelectorAll(".choice-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (isAnimating) return;
-        const choice = btn.dataset.choice;
-        scores[choice]++;
-        updateHUD();
-
-        isAnimating = true;
-        animTime = 0;
-        targetDoorKey = choice;
-        document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
-      });
-    });
-
-    // Boucle de rendu 60 FPS
     function animate() {
       requestAnimationFrame(animate);
       const dt = clock.getDelta();
@@ -542,22 +667,17 @@
 
       if (isAnimating && targetDoorKey) {
         animTime += dt;
-        const duration = 1.05;
+        const duration = 1.0;
         const progress = Math.min(animTime / duration, 1);
 
         const targetX = doors[targetDoorKey].x;
-        const startZ = 2.2;
-        const endZ = -4.2;
+        const startZ = 1.8;
+        const endZ = -4.0;
 
-        // Déplacement vers la porte
         character.position.x = THREE.MathUtils.lerp(0, targetX, progress);
         character.position.z = THREE.MathUtils.lerp(startZ, endZ, progress);
+        character.rotation.y = Math.atan2(targetX, endZ - startZ);
 
-        // Orientation vers la porte
-        const angle = Math.atan2(targetX - 0, endZ - startZ);
-        character.rotation.y = angle;
-
-        // Animation de course (bras et jambes)
         const swing = Math.sin(animTime * 16) * 0.75;
         leftLeg.rotation.x = swing;
         rightLeg.rotation.x = -swing;
@@ -565,21 +685,16 @@
         rightArm.rotation.x = swing * 0.8;
         character.position.y = Math.abs(Math.sin(animTime * 16)) * 0.12;
 
-        // Ouverture de la porte choisie
         doors[targetDoorKey].pivot.rotation.y = -Math.min(progress * 2.2, 1) * (Math.PI / 2);
 
         if (progress >= 1) {
           isAnimating = false;
           targetDoorKey = null;
           currentIndex++;
-          if (currentIndex < QUESTIONS.length) {
-            loadQuestion();
-          } else {
-            showResults();
-          }
+          if (currentIndex < QUESTIONS.length) loadQuestion();
+          else showResults();
         }
       } else {
-        // Animation d'attente (respiration douce)
         character.position.y = Math.sin(t * 3) * 0.03;
         leftLeg.rotation.x = 0;
         rightLeg.rotation.x = 0;
@@ -591,8 +706,7 @@
     }
 
     window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      updateCameraFraming();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
